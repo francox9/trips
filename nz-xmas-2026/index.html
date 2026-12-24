@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+<title>新西兰北岛圣诞自驾环线 · 2026/12/25 – 2027/01/04</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #182226;
+    --muted: #5c6b73;
+    --line: #e2e8ec;
+    --bg: #f6f5f0;
+    --card: #ffffff;
+    --accent: #0f5e56;
+    --accent-soft: #e6f4f1;
+    --c-arrive: #64748b;
+    --c-forest: #0d9488;
+    --c-hike: #dc2626;
+    --c-work: #2563eb;
+    --c-flex: #7c3aed;
+    --c-depart: #0f766e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+  .app { display: flex; flex-direction: column; height: 100dvh; }
+
+  /* Header */
+  header {
+    background: linear-gradient(130deg, #0b3b36 0%, #115e59 55%, #164e63 100%);
+    color: #fff;
+    padding: 12px 18px 11px;
+    box-shadow: 0 2px 12px rgba(9, 30, 34, .18);
+    z-index: 600;
+    flex-shrink: 0;
+  }
+  .hdr-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  header h1 {
+    font-family: "Noto Serif SC", Georgia, serif;
+    font-size: 18px; font-weight: 700; letter-spacing: .3px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .hdr-meta { font-size: 12px; opacity: .9; display: flex; gap: 12px; flex-wrap: wrap; margin-top: 3px; }
+  .chips { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 7px; }
+  .chip {
+    background: rgba(255,255,255,.14);
+    border: 1px solid rgba(255,255,255,.24);
+    padding: 3px 9px; border-radius: 999px;
+    font-size: 11.5px; white-space: nowrap;
+  }
+  .chip.warn { background: rgba(251, 191, 36, .22); border-color: rgba(251, 191, 36, .55); color: #fef3c7; }
+
+  /* Main split */
+  .main { flex: 1; display: flex; min-height: 0; position: relative; }
+  .map-wrap { flex: 1; position: relative; min-height: 0; display: flex; }
+  #map { flex: 1; min-height: 0; background: #dde5e7; }
+
+  /* Map floating controls */
+  .map-hud {
+    position: absolute; top: 12px; left: 54px; z-index: 450;
+    display: flex; gap: 6px; flex-wrap: wrap; pointer-events: none;
+  }
+  .hud-pill {
+    pointer-events: auto;
+    background: rgba(255,255,255,.94); backdrop-filter: blur(8px);
+    border: 1px solid rgba(0,0,0,.1);
+    box-shadow: 0 2px 8px rgba(0,0,0,.12);
+    border-radius: 999px; padding: 6px 12px;
+    font-size: 12px; font-weight: 600; color: var(--ink);
+    cursor: pointer; transition: .15s;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .hud-pill:hover, .hud-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .map-banner {
+    position: absolute; bottom: 14px; left: 14px; right: 14px; max-width: 440px;
+    z-index: 450; pointer-events: auto;
+    background: rgba(24, 34, 38, .9); color: #fff; backdrop-filter: blur(8px);
+    padding: 10px 14px; border-radius: 12px; font-size: 12px; line-height: 1.45;
+    box-shadow: 0 4px 16px rgba(0,0,0,.22); display: none;
+  }
+  .map-banner.show { display: block; }
+  .map-banner .mb-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 3px; }
+  .map-banner b { font-size: 13px; }
+  .map-banner .mb-close { cursor: pointer; opacity: .75; font-size: 11px; background: rgba(255,255,255,.15); padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+  .map-banner .mb-close:hover { opacity: 1; }
+
+  /* Right panel */
+  .panel {
+    width: 430px; max-width: 45vw; background: var(--bg);
+    border-left: 1px solid var(--line);
+    display: flex; flex-direction: column; min-height: 0;
+  }
+  .tabs {
+    display: flex; background: #fff; border-bottom: 1px solid var(--line);
+    padding: 6px 10px; gap: 6px; flex-shrink: 0;
+  }
+  .tab {
+    flex: 1; text-align: center; font-size: 12.5px; font-weight: 600;
+    padding: 7px 6px; border-radius: 8px; cursor: pointer;
+    color: var(--muted); border: 1px solid transparent; transition: .15s;
+  }
+  .tab:hover { background: #f1f5f9; color: var(--ink); }
+  .tab.active { background: var(--accent); color: #fff; }
+  .panel-body { flex: 1; overflow-y: auto; padding: 12px 12px 44px; }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+
+  /* Filter pills inside itinerary */
+  .filters { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 10px; }
+  .flt {
+    font-size: 11px; font-weight: 600; padding: 4px 9px; border-radius: 999px;
+    border: 1px solid var(--line); background: #fff; color: var(--muted); cursor: pointer; transition: .15s;
+  }
+  .flt.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  /* Day card */
+  .day {
+    background: var(--card); border: 1px solid var(--line);
+    border-left: 5px solid var(--c, #ccc);
+    border-radius: 12px; padding: 11px 13px; margin-bottom: 10px;
+    cursor: pointer; transition: .18s;
+    box-shadow: 0 1px 2px rgba(0,0,0,.03);
+  }
+  .day:hover { box-shadow: 0 5px 16px rgba(0,0,0,.08); transform: translateY(-1px); }
+  .day.sel { box-shadow: 0 6px 20px rgba(15, 94, 86, .16); border-color: var(--accent); }
+  .day.dim { opacity: .48; }
+  .day-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .day-date { font-weight: 700; font-size: 14.5px; }
+  .day-dow { font-size: 11.5px; color: var(--muted); font-weight: 600; margin-left: 4px; }
+  .tag {
+    font-size: 10.5px; font-weight: 700; color: #fff;
+    padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+  }
+  .day-ttl { font-size: 13.5px; font-weight: 700; margin: 5px 0 4px; color: var(--ink); line-height: 1.35; }
+  .day-sub { display: flex; flex-wrap: wrap; gap: 6px 10px; font-size: 11.5px; color: var(--muted); align-items: center; }
+  .wx-pill {
+    font-size: 11px; padding: 2px 7px; border-radius: 6px; font-weight: 600;
+    background: #f1f5f9; color: #334155;
+  }
+  .wx-pill.gold { background: #dcfce7; color: #166534; }
+  .wx-pill.storm { background: #fee2e2; color: #991b1b; }
+  .wx-pill.rain { background: #e0f2fe; color: #075985; }
+
+  /* Expanded day details */
+  .day-body { display: none; margin-top: 9px; padding-top: 9px; border-top: 1px dashed var(--line); }
+  .day.sel .day-body { display: block; }
+  .stops { list-style: none; }
+  .stop-item {
+    display: flex; gap: 8px; padding: 6px 6px; margin: 0 -6px; border-radius: 8px;
+    font-size: 12px; align-items: flex-start; transition: background .12s;
+  }
+  .stop-item:hover { background: #f1f7f6; }
+  .stop-num {
+    flex: none; width: 20px; height: 20px; border-radius: 50%; color: #fff;
+    font-size: 10.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-top: 1px;
+  }
+  .stop-item.opt .stop-num { background: #fff !important; border: 2px dashed; }
+  .stop-tm { flex: none; width: 46px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; margin-top: 2px; font-weight: 600; }
+  .stop-info { flex: 1; min-width: 0; }
+  .stop-name { font-weight: 700; color: var(--ink); }
+  .stop-en { font-size: 11px; color: #64748b; font-weight: 500; }
+  .stop-desc { font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.45; }
+  .stop-links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+  .mini-link {
+    font-size: 11px; font-weight: 600; color: var(--accent); text-decoration: none;
+    background: var(--accent-soft); padding: 2px 7px; border-radius: 5px;
+  }
+  .mini-link:hover { background: #cceae4; }
+  .mini-link.yt { background: #fef2f2; color: #b91c1c; }
+  .mini-link.yt:hover { background: #fee2e2; }
+
+  .box {
+    font-size: 11.5px; line-height: 1.5; padding: 7px 10px; border-radius: 8px; margin-top: 7px;
+  }
+  .box.tip { background: #fffbeb; border: 1px solid #fde68a; color: #854d0e; }
+  .box.work { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
+  .box.alert { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+
+  /* Weather view */
+  .wx-card {
+    background: #fff; border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px; margin-bottom: 10px;
+  }
+  .wx-card h3 { font-size: 13.5px; margin-bottom: 6px; }
+  .wx-sub { font-size: 11.5px; color: var(--muted); margin-bottom: 10px; line-height: 1.5; }
+  .wx-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  .wx-table th { text-align: left; padding: 6px 5px; border-bottom: 1px solid var(--line); color: var(--muted); font-weight: 600; }
+  .wx-table td { padding: 7px 5px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+  .wx-table tr.row-gold { background: #f0fdf4; }
+  .wx-table tr.row-warn { background: #fef2f2; }
+  .bar-wrap { display: flex; align-items: center; gap: 5px; }
+  .bar { height: 6px; border-radius: 3px; min-width: 2px; }
+
+  /* Checklist view */
+  .chk-group {
+    background: #fff; border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px; margin-bottom: 10px;
+  }
+  .chk-group h3 { font-size: 13px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
+  .chk-item {
+    display: flex; gap: 9px; align-items: flex-start; padding: 7px 0;
+    border-top: 1px solid #f1f5f9; font-size: 12.5px; cursor: pointer;
+  }
+  .chk-item:first-of-type { border-top: none; }
+  .chk-item input { margin-top: 3px; accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+  .chk-item.done .chk-txt { text-decoration: line-through; color: #94a3b8; }
+  .chk-desc { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+  .progress-bar { height: 6px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-bottom: 10px; }
+  .progress-fill { height: 100%; background: var(--accent); transition: width .25s; }
+
+  /* Map custom markers */
+  .mk {
+    border-radius: 50%; color: #fff; font-weight: 700; font-size: 11.5px;
+    display: flex; align-items: center; justify-content: center;
+    border: 2.5px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.38);
+    width: 26px; height: 26px;
+  }
+  .mk.base { border-radius: 7px; width: 30px; height: 30px; font-size: 13px; }
+  .mk.opt { opacity: .88; border-style: dashed; background: #fff !important; }
+  .leaflet-popup-content { font-family: inherit; font-size: 12.5px; line-height: 1.5; margin: 11px 13px; }
+  .pop-title { font-weight: 700; font-size: 13.5px; color: var(--ink); }
+  .pop-en { font-size: 11px; color: #64748b; margin-bottom: 4px; }
+  .pop-desc { font-size: 12px; color: #334155; margin-bottom: 7px; }
+  .pop-btn {
+    display: inline-block; font-size: 11.5px; font-weight: 600;
+    background: var(--accent); color: #fff !important; text-decoration: none;
+    padding: 4px 9px; border-radius: 6px; margin-right: 6px;
+  }
+  .pop-btn.yt { background: #dc2626; }
+
+  /* Mobile toggle */
+  .mob-toggle { display: none; }
+  @media (max-width: 820px) {
+    html, body { overflow: hidden; }
+    .main { flex-direction: column; }
+    .map-wrap { height: 42dvh; flex: none; transition: height .25s; }
+    .map-wrap.expanded { height: 74dvh; }
+    .panel { width: 100%; max-width: 100%; flex: 1; border-left: none; border-top: 1px solid var(--line); }
+    header { padding: 10px 13px; }
+    header h1 { font-size: 15.5px; }
+    .hdr-meta { display: none; }
+    .chip { font-size: 10.5px; padding: 2px 7px; }
+    .map-hud { top: 10px; left: 48px; }
+    .hud-pill { padding: 5px 9px; font-size: 11px; }
+    .mob-toggle { display: inline-flex; }
+    .map-banner { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="hdr-top">
+      <h1>🇳🇿 新西兰北岛圣诞自驾环线</h1>
+      <div class="hdr-meta">
+        <span><b>两人自驾</b></span>
+        <span>📅 2026/12/25 – 2027/01/04（10 晚）</span>
+        <span>🚗 环线约 985 km（含公园约 1,150 km）</span>
+        <span>⏰ NZ 比悉尼快 2h（上班 11:00–19:00）</span>
+      </div>
+    </div>
+    <div class="chips">
+      <span class="chip">✈️ QF003 12/25 09:45 SYD → 14:50 AKL · 回程 QF142 1/4 07:30 AKL → 09:05 SYD</span>
+      <span class="chip">🚗 GO Rentals 混动 · 12/25 15:30 取 → 1/3 22:00 还</span>
+      <span class="chip">🛡️ 已购第三方全险（拒买柜台额外保险）</span>
+      <span class="chip warn">🌋 12/27 Tongariro 黄金晴窗 · 1/3 Taranaki 转晴</span>
+    </div>
+  </header>
+
+  <div class="main">
+    <div class="map-wrap" id="mapWrap">
+      <div id="map"></div>
+      <div class="map-hud">
+        <button class="hud-pill active" id="btnAll" onclick="showAll()">🗺️ 全程总览</button>
+        <button class="hud-pill" id="btnTopo" onclick="toggleLayer()">🛰️ 卫星图层</button>
+        <button class="hud-pill mob-toggle" id="btnExpand" onclick="toggleExpand()">⤢ 放大地图</button>
+      </div>
+      <div class="map-banner" id="mapBanner">
+        <div class="mb-top">
+          <b id="mbTitle"></b>
+          <span class="mb-close" onclick="showAll()">返回全程</span>
+        </div>
+        <div id="mbSub"></div>
+      </div>
+    </div>
+
+    <aside class="panel">
+      <div class="tabs">
+        <div class="tab active" data-tab="itinerary" onclick="switchTab('itinerary')">📅 每日行程</div>
+        <div class="tab" data-tab="weather" onclick="switchTab('weather')">🌦️ 天气窗口</div>
+        <div class="tab" data-tab="checklist" onclick="switchTab('checklist')">✅ 预订清单</div>
+      </div>
+
+      <div class="panel-body">
+        <!-- Tab 1: Itinerary -->
+        <div class="tab-view active" id="view-itinerary">
+          <div class="filters">
+            <span class="flt active" data-f="all" onclick="setFilter('all')">全部 11 天</span>
+            <span class="flt" data-f="hike" onclick="setFilter('hike')">🌋 核心徒步</span>
+            <span class="flt" data-f="forest" onclick="setFilter('forest')">🌲 森林温泉</span>
+            <span class="flt" data-f="work" onclick="setFilter('work')">💻 上班日</span>
+          </div>
+          <div id="daysContainer"></div>
+          <div style="font-size:11px;color:var(--muted);text-align:center;padding:12px 6px;line-height:1.6;">
+            点击任意一天卡片 → 地图聚焦当天真实公路路线<br/>
+            点击具体站点 → 地图定位并可一键跳转 Google Maps 导航<br/>
+            新西兰北岛圣诞自驾交互式地图 · 2026-12-24
+          </div>
+        </div>
+
+        <!-- Tab 2: Weather -->
+        <div class="tab-view" id="view-weather">
+          <div class="wx-card">
+            <h3>🏔️ 两大主峰 11 天预报对比</h3>
+            <div class="wx-sub">
+              数据拉取于 2026-12-24（Open-Meteo）。山区天气变化快，出发前 48 小时请用
+              <a href="https://www.metservice.com/mountains-and-parks/national-parks/tongariro" target="_blank" style="color:var(--accent);font-weight:600;">MetService Tongariro</a> 和
+              <a href="https://www.metservice.com/mountains-and-parks/national-parks/taranaki-egmont" target="_blank" style="color:var(--accent);font-weight:600;">MetService Taranaki</a> 二次确认。
+            </div>
+            <table class="wx-table" id="wxTable">
+              <thead>
+                <tr>
+                  <th>日期</th>
+                  <th>Tongariro 山顶</th>
+                  <th>Pouākai / Taranaki</th>
+                  <th>策略</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="wx-card">
+            <h3>🧭 关键天气决策规则</h3>
+            <div style="font-size:12px;line-height:1.65;color:#334155;">
+              <p><b>1. 12/27 必须锁死 Tongariro Crossing：</b>全天几乎无雨（0.3mm）、阵风仅 22 km/h，是 10 天里唯一完美窗口。</p>
+              <p style="margin-top:6px;"><b>2. 12/29–1/2 阴雨全部用来上班：</b>New Plymouth 市区办公舒适，早晚雨歇穿插精灵森林和灯光节。</p>
+              <p style="margin-top:6px;"><b>3. Pouākai Tarns 灵活看天（1/1 vs 1/3）：</b>目前 1/1 预报 50mm 暴雨 + 95 km/h 阵风，先当室内机动日；1/3 转晴风降，06:00 上山 12:00 下山，下午直接开回奥克兰。若 1/1 或 1/2 临近放晴则立刻提前走！</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Checklist -->
+        <div class="tab-view" id="view-checklist">
+          <div class="wx-card" style="padding:10px 12px;">
+            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:6px;">
+              <span>出发准备进度</span>
+              <span id="chkProgressText">0 / 0</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="chkProgressFill" style="width:0%"></div></div>
+            <div style="font-size:11px;color:var(--muted);">勾选状态自动保存在本机浏览器，手机和电脑各自独立保存。</div>
+          </div>
+          <div id="chkContainer"></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const ROUTES = {"akl_rotorua": {"km": 215.4, "min": 167, "coords": [[-37.0065, 174.7875], [-36.9932, 174.8438], [-36.9961, 174.8891], [-37.0111, 174.9044], [-37.0409, 174.9106], [-37.1659, 174.984], [-37.1931, 174.983], [-37.2552, 175.0381], [-37.3071, 175.0668], [-37.3383, 175.0628], [-37.4043, 175.121], [-37.4279, 175.1268], [-37.4448, 175.1516], [-37.5081, 175.1662], [-37.5327, 175.1908], [-37.5791, 175.1856], [-37.5989, 175.206], [-37.6765, 175.21], [-37.7263, 175.2932], [-37.7978, 175.3491], [-37.817, 175.3431], [-37.8401, 175.3696], [-37.8679, 175.4078], [-37.8709, 175.4764], [-37.9454, 175.5877], [-37.9521, 175.628], [-37.9418, 175.668], [-37.9839, 175.7067], [-37.9859, 175.7282], [-37.9739, 175.7448], [-38.0009, 175.8181], [-37.9911, 175.8449], [-38.0008, 175.8708], [-38.0002, 175.9031], [-38.0299, 175.9723], [-38.0384, 176.0516], [-38.0717, 176.122], [-38.0728, 176.1751], [-38.0871, 176.1924], [-38.0892, 176.2142], [-38.1364, 176.2352], [-38.1369, 176.2497]]}, "rotorua_turangi": {"km": 129.0, "min": 107, "coords": [[-38.1369, 176.2497], [-38.1725, 176.2457], [-38.2121, 176.2625], [-38.2286, 176.2969], [-38.2635, 176.3215], [-38.3115, 176.3777], [-38.3829, 176.3422], [-38.4082, 176.3515], [-38.5685, 176.3183], [-38.61, 176.2781], [-38.6169, 176.2325], [-38.6837, 176.1147], [-38.7124, 176.1092], [-38.7395, 176.0728], [-38.8101, 176.0792], [-38.8542, 176.0519], [-38.8566, 176.0129], [-38.8744, 176.002], [-38.8871, 175.9537], [-38.905, 175.9394], [-38.9119, 175.8984], [-38.9896, 175.8083]]}, "turangi_newplymouth": {"km": 288.2, "min": 239, "coords": [[-38.9896, 175.8083], [-38.9949, 175.8012], [-38.9776, 175.7724], [-38.9604, 175.7633], [-38.9567, 175.7376], [-38.9133, 175.7395], [-38.9002, 175.7101], [-38.878, 175.6905], [-38.8907, 175.597], [-38.8833, 175.5615], [-38.8604, 175.5363], [-38.8914, 175.5077], [-38.8975, 175.4929], [-38.8879, 175.4771], [-38.8989, 175.4502], [-38.8813, 175.2611], [-38.8817, 175.2493], [-38.8635, 175.2365], [-38.8017, 175.2207], [-38.7433, 175.2608], [-38.7251, 175.2595], [-38.7048, 175.249], [-38.6816, 175.2001], [-38.5937, 175.2196], [-38.5281, 175.1755], [-38.514, 175.2089], [-38.4833, 175.175], [-38.4497, 175.1627], [-38.4289, 175.1152], [-38.4141, 175.1087], [-38.4257, 175.0723], [-38.4437, 175.0605], [-38.4981, 174.9735], [-38.4934, 174.954], [-38.5126, 174.9134], [-38.5339, 174.9059], [-38.5895, 174.8247], [-38.6212, 174.736], [-38.6461, 174.7319], [-38.6742, 174.707], [-38.6775, 174.6847], [-38.6531, 174.6296], [-38.685, 174.6183], [-38.6999, 174.6278], [-38.709, 174.6139], [-38.7271, 174.6174], [-38.8112, 174.5906], [-38.8496, 174.6088], [-38.8767, 174.593], [-38.8944, 174.5997], [-38.9073, 174.5816], [-38.8999, 174.5688], [-38.9049, 174.5556], [-38.9595, 174.5186], [-38.9666, 174.4968], [-38.9582, 174.4701], [-38.9821, 174.4391], [-38.9978, 174.394], [-38.9956, 174.2613], [-39.0514, 174.1092], [-39.0556, 174.0752]]}, "newplymouth_akl": {"km": 352.2, "min": 295, "coords": [[-39.0556, 174.0752], [-38.9956, 174.2613], [-39.001, 174.3699], [-38.9582, 174.4701], [-38.966, 174.5071], [-38.9049, 174.5556], [-38.8945, 174.5997], [-38.8171, 174.5929], [-38.6536, 174.6284], [-38.6742, 174.7069], [-38.6212, 174.736], [-38.5895, 174.8247], [-38.5126, 174.9134], [-38.4818, 175.0046], [-38.3736, 175.1574], [-38.3381, 175.1673], [-38.2929, 175.1458], [-38.1888, 175.21], [-38.1812, 175.1918], [-38.0765, 175.1824], [-38.0651, 175.1557], [-38.0057, 175.2037], [-37.9383, 175.1908], [-37.9245, 175.2166], [-37.8308, 175.2185], [-37.7946, 175.2476], [-37.787, 175.2793], [-37.7471, 175.2153], [-37.5317, 175.1903], [-37.4441, 175.151], [-37.3382, 175.0625], [-37.3071, 175.0665], [-37.1931, 174.9829], [-37.0119, 174.9047], [-36.9937, 174.8429], [-37.0065, 174.7875]]}, "rotorua_teauheke": {"km": 33.9, "min": 44, "coords": [[-38.1369, 176.2497], [-38.1369, 176.2539], [-38.1388, 176.2539], [-38.1388, 176.2555], [-38.141, 176.258], [-38.1464, 176.2597], [-38.1498, 176.2647], [-38.1502, 176.2696], [-38.1477, 176.2767], [-38.15, 176.2807], [-38.156, 176.2731], [-38.15, 176.2807], [-38.1477, 176.2766], [-38.1463, 176.2799], [-38.1211, 176.314], [-38.1114, 176.3176], [-38.0926, 176.3276], [-38.0865, 176.3284], [-38.0792, 176.3259], [-38.0737, 176.3454], [-38.0715, 176.3499], [-38.0658, 176.3565], [-38.0651, 176.3614], [-38.0616, 176.3646], [-38.0598, 176.3705], [-38.0562, 176.3768], [-38.0553, 176.3869], [-38.0499, 176.3981], [-38.0486, 176.4083], [-38.0462, 176.4123], [-38.0503, 176.4127], [-38.0503, 176.4153], [-38.0571, 176.4301], [-38.0573, 176.4331], [-38.0628, 176.4323], [-38.0653, 176.427], [-38.072, 176.4218], [-38.0728, 176.4178], [-38.0764, 176.4156], [-38.0772, 176.4205], [-38.0829, 176.427], [-38.093, 176.4332], [-38.0941, 176.4332], [-38.095, 176.4303], [-38.096, 176.4322], [-38.0976, 176.4323], [-38.1009, 176.4295]]}, "turangi_mangatepopo": {"km": 42.9, "min": 40, "coords": [[-38.9896, 175.8083], [-38.9916, 175.8048], [-38.9955, 175.8027], [-38.9818, 175.7797], [-38.984, 175.7712], [-38.9873, 175.7696], [-38.992, 175.7739], [-38.9948, 175.772], [-38.9952, 175.7691], [-38.9904, 175.7606], [-38.9928, 175.7545], [-38.9987, 175.7503], [-39.0009, 175.7474], [-39.003, 175.7473], [-39.0054, 175.7454], [-39.0088, 175.7415], [-39.0122, 175.7348], [-39.0152, 175.734], [-39.0206, 175.7295], [-39.0235, 175.7249], [-39.0221, 175.7184], [-39.0188, 175.7145], [-39.0211, 175.7086], [-39.0208, 175.6987], [-39.0128, 175.6801], [-39.0157, 175.6581], [-39.0181, 175.6551], [-39.0207, 175.6484], [-39.0317, 175.639], [-39.0493, 175.5947], [-39.0561, 175.5853], [-39.0582, 175.5803], [-39.0651, 175.5746], [-39.0679, 175.5661], [-39.0815, 175.5561], [-39.0882, 175.549], [-39.1051, 175.5399], [-39.1133, 175.5378], [-39.1231, 175.5238], [-39.1318, 175.5216], [-39.1333, 175.5265], [-39.1321, 175.5326], [-39.1345, 175.5365], [-39.137, 175.5488], [-39.1382, 175.5491], [-39.1416, 175.5596], [-39.1406, 175.564], [-39.1383, 175.5671], [-39.1385, 175.57], [-39.1423, 175.5752], [-39.1438, 175.5804], [-39.1452, 175.5813]]}, "np_kamahi": {"km": 63.5, "min": 62, "coords": [[-39.0556, 174.0752], [-39.0535, 174.0819], [-39.0798, 174.0965], [-39.0875, 174.0979], [-39.1035, 174.1142], [-39.1189, 174.1118], [-39.1324, 174.1221], [-39.1511, 174.1559], [-39.1509, 174.1721], [-39.1561, 174.2073], [-39.2449, 174.249], [-39.3449, 174.287], [-39.3531, 174.2528], [-39.3606, 174.2315], [-39.3631, 174.2148], [-39.3686, 174.2101], [-39.3696, 174.2001], [-39.3754, 174.1867], [-39.3764, 174.1654], [-39.3859, 174.1454], [-39.3792, 174.1459], [-39.3554, 174.1379], [-39.3404, 174.1242], [-39.3288, 174.1077], [-39.323, 174.1044], [-39.3249, 174.1038]]}, "np_mangorei": {"km": 18.4, "min": 17, "coords": [[-39.0556, 174.0752], [-39.0535, 174.0819], [-39.0762, 174.0932], [-39.0798, 174.0965], [-39.0875, 174.0979], [-39.0932, 174.1056], [-39.0994, 174.0998], [-39.1049, 174.0991], [-39.1118, 174.1014], [-39.1228, 174.0896], [-39.13, 174.0896], [-39.1418, 174.0822], [-39.1445, 174.0822], [-39.1572, 174.0734], [-39.1624, 174.0664], [-39.1676, 174.0659], [-39.1743, 174.062], [-39.1784, 174.0622], [-39.1811, 174.0603], [-39.1955, 174.0592]]}, "np_terewarewa": {"km": 6.4, "min": 10, "coords": [[-39.0556, 174.0752], [-39.0524, 174.0855], [-39.0549, 174.0869], [-39.0553, 174.0875], [-39.0551, 174.0913], [-39.0534, 174.0958], [-39.0533, 174.0997], [-39.0521, 174.1021], [-39.0513, 174.1042], [-39.0511, 174.1055], [-39.0515, 174.1081], [-39.0513, 174.1094], [-39.0483, 174.1147], [-39.0447, 174.1184], [-39.0429, 174.1244], [-39.0424, 174.1255], [-39.042, 174.1254], [-39.0421, 174.1263], [-39.0405, 174.131], [-39.0389, 174.1301], [-39.0383, 174.1294], [-39.0378, 174.1283], [-39.0368, 174.1276], [-39.0357, 174.129]]}};
+const WEATHER = [{"date": "12/25 五", "tag": "圣诞抵达", "rot": "0mm · 13–22°C", "ton_rain": 0.0, "ton_gust": 34, "ton_temp": "6–14°C", "tar_rain": 2.7, "tar_gust": 43, "tar_temp": "7–14°C", "np_rain": 0.1, "note": "奥克兰落地→Rotorua"}, {"date": "12/26 六", "tag": "红杉+温泉", "rot": "3.5mm · 14–24°C", "ton_rain": 6.9, "ton_gust": 31, "ton_temp": "7–16°C", "tar_rain": 0.5, "tar_gust": 45, "tar_temp": "8–18°C", "np_rain": 0.3, "note": "上午森林+温泉，下午去Tūrangi"}, {"date": "12/27 日", "tag": "Tongariro 黄金窗", "rot": "0.6mm", "ton_rain": 0.3, "ton_gust": 22, "ton_temp": "7–15°C", "tar_rain": 5.8, "tar_gust": 36, "tar_temp": "7–15°C", "np_rain": 0.3, "note": "✨ 10天内 Tongariro 最佳天气", "highlight": "ton"}, {"date": "12/28 一", "tag": "赶路+上班", "rot": "1.5mm", "ton_rain": 0.6, "ton_gust": 44, "ton_temp": "6–13°C", "tar_rain": 1.7, "tar_gust": 48, "tar_temp": "8–15°C", "np_rain": 2.4, "note": "上午开到 New Plymouth，中午起上班"}, {"date": "12/29 二", "tag": "上班", "rot": "2.4mm", "ton_rain": 0.5, "ton_gust": 42, "ton_temp": "6–14°C", "tar_rain": 13.8, "tar_gust": 52, "tar_temp": "8–15°C", "np_rain": 14.0, "note": "山区转雨，城里办公不亏"}, {"date": "12/30 三", "tag": "上班", "rot": "5.7mm", "ton_rain": 10.4, "ton_gust": 44, "ton_temp": "8–15°C", "tar_rain": 6.7, "tar_gust": 45, "tar_temp": "10–15°C", "np_rain": 12.5, "note": "阴雨办公，早晚雨歇逛精灵森林/海边"}, {"date": "12/31 四", "tag": "上班/跨年", "rot": "2.4mm", "ton_rain": 17.6, "ton_gust": 47, "ton_temp": "9–14°C", "tar_rain": 17.2, "tar_gust": 54, "tar_temp": "12–14°C", "np_rain": 7.8, "note": "雨天办公 + 跨年晚餐/灯光节"}, {"date": "1/1 五", "tag": "元旦暴风预警", "rot": "5.6mm", "ton_rain": 30.8, "ton_gust": 58, "ton_temp": "9–13°C", "tar_rain": 50.0, "tar_gust": 95, "tar_temp": "8–14°C", "np_rain": 10.0, "note": "⚠️ 强风雨预警，室内休整/机动日", "warn": true}, {"date": "1/2 六", "tag": "可能上班", "rot": "3.4mm", "ton_rain": 9.4, "ton_gust": 58, "ton_temp": "5–13°C", "tar_rain": 11.0, "tar_gust": 94, "tar_temp": "6–13°C", "np_rain": 2.8, "note": "山上仍大风，拿来上班最划算"}, {"date": "1/3 日", "tag": "Taranaki 晴窗", "rot": "1.6mm", "ton_rain": 0.0, "ton_gust": 27, "ton_temp": "3–14°C", "tar_rain": 1.8, "tar_gust": 56, "tar_temp": "5–14°C", "np_rain": 0.0, "note": "✨ 雨停转晴，清晨冲 Pouākai Tarns → 回奥克兰", "highlight": "tar"}, {"date": "1/4 一", "tag": "早班返程", "rot": "3.8mm", "ton_rain": 0.0, "ton_gust": 35, "ton_temp": "5–12°C", "tar_rain": 0.0, "tar_gust": 54, "tar_temp": "4–12°C", "np_rain": 0.0, "note": "07:30 AKL → 09:05 SYD"}];
+
+const TYPE_META = {
+  arrive: { color: '#64748b', tag: '✈️ 圣诞抵达' },
+  forest: { color: '#0d9488', tag: '🌲 森林温泉' },
+  hike:   { color: '#dc2626', tag: '🌋 核心徒步' },
+  work:   { color: '#2563eb', tag: '💻 远程办公' },
+  flex:   { color: '#7c3aed', tag: '🌧️ 元旦机动' },
+  depart: { color: '#0f766e', tag: '✈️ 早班返程' }
+};
+
+const DAYS = [
+  {
+    id: 0, date: '12/25', dow: '周五 · 圣诞', type: 'arrive',
+    ttl: '落地奥克兰 → 直奔 Rotorua 泡温泉',
+    base: 'Rotorua（住 1 晚）',
+    drive: '🚗 215 km · 约 2h47',
+    wx: '阴转多云 · 13–22°C · 0mm', wxCls: '',
+    routeKeys: ['akl_rotorua'],
+    stops: [
+      { t: '14:50', n: '奥克兰机场落地 · GO Rentals 取车', en: 'AKL Airport (QF003) → GO Rentals', lat: -37.0082, lng: 174.7850,
+         desc: '09:45 SYD 起飞，14:50 NZDT 落地。Door 8 坐 GO Rentals 免费接驳车取 Toyota Corolla Hybrid。已有 RentalCover 全险，柜台推销保险直接拒绝。' },
+      { t: '19:30', n: '抵达 Rotorua · 入住酒店', en: 'Rotorua Central', lat: -38.1368, lng: 176.2497, base: true,
+         desc: '夏天 20:45 才日落，开到 Rotorua 天还亮着。' },
+      { t: '20:00', n: '波利尼西亚温泉夜泡', en: 'Polynesian Spa', lat: -38.1395, lng: 176.2562,
+         desc: '圣诞当天唯一开门的温泉（营业至 23:00，最晚 22:00 入场）。Deluxe Lake Spa $169.90 / Pavilion $109.90 余位足；6 月已泡过 Waikite Valley，这次换湖畔池。' }
+    ],
+    tip: '⚠️ 1) 必带 主驾驶人本人名下印有卡号的实体信用卡（不收 Debit/手机卡），押金 NZ$2,000；2) 圣诞当天新西兰超市餐厅大多关门，落地前备好当晚干粮和 26 号早饭。'
+  },
+  {
+    id: 1, date: '12/26', dow: '周六 · Boxing Day', type: 'forest',
+    ttl: '红杉林蓝线 + Te Auheke 瀑布 + 温泉 → Tūrangi',
+    base: 'Tūrangi（连住 2 晚 · 第 1 晚）',
+    drive: '🚗 公园 34 km + 南下 129 km（约 2h30）',
+    wx: '阵雨 · 14–24°C · 3.5mm', wxCls: 'rain',
+    routeKeys: ['rotorua_teauheke', 'rotorua_turangi'],
+    stops: [
+      { t: '07:00', n: '红杉林蓝线（巨型红杉 + 参天大蕨）', en: 'Redwoods — Waitawa Walk (Blue Loop, 3.4km)', lat: -38.1559, lng: 176.2727,
+         desc: '7 点人最少光线最好，留足 1.5h。前半段覆盖 1901 年百年加州红杉，后半段满眼参天大树蕨。已排除 Treewalk 吊桥和黄/紫/黑线。' },
+      { t: '09:15', n: 'Te Auheke 苔藓林与瀑布', en: 'Te Auheke Track / Cascade Falls (1.5km)', lat: -38.1200, lng: 176.4180,
+         desc: '开车约 30 分钟到 Lake Ōkataina 旁。40 分钟往返，苔藓老林 + 树蕨崖壁 + 10 米瀑布，评价扎实且不受森林采伐影响。' },
+      { t: '11:30', n: '森林木桶浴 / 毛利水疗（二选一）', en: 'Secret Spot Hot Tubs / Wai Ariki Spa', lat: -38.1725, lng: 176.2654, opt: true,
+         desc: '若 25 号没泡够：Secret Spot 就在红杉林 Waipa 入口旁（Google 4.8，独立雪松木桶浴），或市区湖畔 Wai Ariki（Google 4.7）。' },
+      { t: '15:30', n: '抵达 Tūrangi · 补给早睡', en: 'Tūrangi (Tongariro Base)', lat: -38.9896, lng: 175.8083, base: true,
+         desc: '开车 1h47 抵达。去 New World 超市买明天爬山的水、三明治和能量棒，早睡备战 20km 火山穿越！' }
+    ],
+    tip: '不排 Whirinaki（来回 7 小时，放在 Crossing 前一天太累）。26 号晚上把明天爬山的冲锋衣、2L 水、头灯全部装包。'
+  },
+  {
+    id: 2, date: '12/27', dow: '周日', type: 'hike',
+    ttl: '🌋 主菜 #1：Tongariro Alpine Crossing 全天穿越',
+    base: 'Tūrangi（第 2 晚）',
+    drive: '🚌 坐官方 Shuttle（单程 40 分钟）',
+    wx: '✨ 黄金窗口 · 山顶 7–15°C · 0.3mm · 阵风22km/h', wxCls: 'gold',
+    routeKeys: ['turangi_mangatepopo'],
+    stops: [
+      { t: '06:30', n: 'Tūrangi 坐 Shuttle 出发', en: 'Tongariro Crossing Shuttle Pickup', lat: -38.9896, lng: 175.8083, base: true,
+         desc: '单向穿越路线必须坐 Shuttle，不要自己开车去起点（4 小时限停）。' },
+      { t: '07:30', n: 'Mangatepopo 起点开走', en: 'Mangatepopo Car Park', lat: -39.1462, lng: 175.5819,
+         desc: '经 Soda Springs 爬升 Devil’s Staircase，进入壮观的 South Crater 火山盆地。',
+         yt: 'https://www.youtube.com/watch?v=Ut3L_ncoQHs', ytLabel: 'The Dombs 实拍(24m)' },
+      { t: '11:00', n: '红火山口 & 翡翠湖群', en: 'Red Crater (1,886m) & Emerald Lakes', lat: -39.1328, lng: 175.6525,
+         desc: '全线精华！俯瞰蓝绿火山湖与 Blue Lake，山脊风大注意防风保暖。',
+         yt: 'https://www.youtube.com/watch?v=zGu_1bX0qjM', ytLabel: '1月实拍 4K(15m)' },
+      { t: '15:00', n: 'Ketetahi 终点汇合 Shuttle 返程', en: 'Ketetahi Car Park', lat: -39.0695, lng: 175.6524,
+         desc: '全程 19.4 km / 约 7–8 小时。回 Tūrangi 吃顿大餐拉伸放松。' }
+    ],
+    tip: '✅ DOC 免费登记已完成！⚠️ 记得确认商业 Shuttle 是否已订（检票要 DOC 编号 + 车牌号）。DOC 必带提醒：沿途厕所无卫生纸/洗手液需自备、几乎无遮阴需带遮阳帽 + 每人 2–3L 水 + 午餐；出发前刷干净鞋底（2025 山火 Rāhui 保护令）。26 晚 & 27 早查 NIWA 红火山口实时天气。'
+  },
+  {
+    id: 3, date: '12/28', dow: '周一 · 中午起上班', type: 'work',
+    ttl: '上午横穿北岛去西海岸 → 中午起远程办公',
+    base: 'New Plymouth（连住 6 晚 · 第 1 晚）',
+    drive: '🚗 288 km · 约 3h59（北线 SH41→SH4→SH3）',
+    wx: '多云偶阵雨 · 17–21°C · 2.4mm', wxCls: '',
+    routeKeys: ['turangi_newplymouth'],
+    stops: [
+      { t: '07:30', n: 'Tūrangi 早起出发', en: 'Depart Tūrangi via SH41 → SH4 → SH3', lat: -38.9896, lng: 175.8083,
+         desc: '走北线经 Taumarunui、Te Kūiti、Awakino Gorge 沿海进 New Plymouth。切勿走 SH43 遗忘世界公路（慢 1 小时且全程无信号）。' },
+      { t: '11:30', n: '抵达 New Plymouth · 入住办公', en: 'New Plymouth CBD (The State Hotel 等)', lat: -39.0556, lng: 174.0752, base: true,
+         desc: '中午抵达连上 Wi-Fi 开工。之后连住 6 晚不搬行李，城市补给餐饮比小镇舒服很多。' },
+      { t: '19:45', n: '下班海边散步（可选）', en: 'New Plymouth Coastal Walkway', lat: -39.0545, lng: 174.0705, opt: true,
+         desc: '下班后天还亮着，海风吹吹放松双腿。' }
+    ],
+    work: '💻 上班提醒：12/28 中午/下午起开工（若指悉尼 12:00 = 新西兰 14:00，上午开车时间非常充裕；若指新西兰 12:00 则 07:30 准时发车）。'
+  },
+  {
+    id: 4, date: '12/29', dow: '周二 · 上班', type: 'work',
+    ttl: '雨天办公 + 下班看 Te Rewa Rewa 桥日落',
+    base: 'New Plymouth（第 2 晚）',
+    drive: '🚗 市区短途 6.4 km · 10 分钟',
+    wx: '阵雨 · 18–21°C · 14mm', wxCls: 'rain',
+    routeKeys: ['np_terewarewa'],
+    stops: [
+      { t: '11:00', n: 'New Plymouth 远程办公', en: 'Workday (NZ 11:00–19:00 = SYD 09:00–17:00)', lat: -39.0556, lng: 174.0752, base: true,
+         desc: '预报山区下中雨，窝在酒店/咖啡馆上班完全不浪费好天气。' },
+      { t: '19:45', n: 'Te Rewa Rewa 桥日落 + 海岸步道', en: 'Te Rewa Rewa Bridge', lat: -39.0358, lng: 174.1292,
+         desc: '距市区 10 分钟车程。白骨弧形桥框住 Mount Taranaki（若傍晚云散开非常出片），顺着 Coastal Walkway 走一段。' }
+    ],
+    work: '💻 新西兰 11:00–19:00 上班 = 悉尼 09:00–17:00。上午 07:00–10:30 可睡懒觉或去市区好咖啡馆。'
+  },
+  {
+    id: 5, date: '12/30', dow: '周三 · 上班', type: 'work',
+    ttl: '清晨精灵森林苔藓步道 + 白天上班',
+    base: 'New Plymouth（第 3 晚）',
+    drive: '🚗 往返约 127 km · 单程 55–60 分钟',
+    wx: '阵雨 · 山区 10–15°C · 6.7mm', wxCls: 'rain',
+    routeKeys: ['np_kamahi'],
+    stops: [
+      { t: '07:00', n: '出发去国家公园东南侧', en: 'Drive to Dawson Falls Visitor Centre', lat: -39.0556, lng: 174.0752,
+         desc: '阴天小雨反而是看苔藓精灵森林最有氛围的时候！带雨衣防滑鞋。' },
+      { t: '08:00', n: 'Kamahi Loop 精灵森林 + Wilkies Pools + Dawson Falls', en: 'Goblin Forest (Kamahi Loop 30m) & Dawson Falls', lat: -39.3257, lng: 174.1045,
+         desc: '同一个停车场串起三条短步道：满树厚绿苔藓的精灵森林（30m）+ 冰川岩池 Wilkies Pools（40m）+ 顺路看 Dawson Falls（20m）。09:45 返程。',
+         yt: 'https://www.youtube.com/watch?v=fGqJf48E30w', ytLabel: '圣诞实拍(4m)' },
+      { t: '11:00', n: '回市区远程办公', en: 'New Plymouth (11:00–19:00)', lat: -39.0556, lng: 174.0752, base: true,
+         desc: '10:45 回到酒店冲杯咖啡准时上线。' }
+    ],
+    work: '💻 如果 12/30 早上雨太大，可以把精灵森林挪到 12/31 早上或 1/1 雨歇时段，三天随时互换。'
+  },
+  {
+    id: 6, date: '12/31', dow: '周四 · 上班 & 跨年', type: 'work',
+    ttl: '上班 + 跨年晚餐 + Pukekura 灯光节',
+    base: 'New Plymouth（第 4 晚）',
+    drive: '🚗 市区步行 / 5 分钟车程',
+    wx: '小雨 · 19–22°C · 7.8mm', wxCls: 'rain',
+    routeKeys: [],
+    stops: [
+      { t: '11:00', n: '2026 最后一天上班', en: 'New Plymouth (11:00–19:00)', lat: -39.0556, lng: 174.0752, base: true,
+         desc: '稳稳收尾今年的工作，跨年夜订一家口碑好的市区餐厅。' },
+      { t: '20:30', n: 'Pukekura Park 圣诞灯光节', en: 'TSB Festival of Lights (Free)', lat: -39.0655, lng: 174.0793,
+         desc: '每年 12 月中至 1 月下旬限定，免费入场！整座植物园灯光装置 + 现场音乐演出，逛 1–1.5 小时刚刚好。',
+         yt: 'https://www.youtube.com/watch?v=0DWYVJLVb-8', ytLabel: 'Dombs 新普利茅斯全览(22m)' }
+    ],
+    tip: '跨年夜市区热门餐厅建议提前 2–3 天订位。'
+  },
+  {
+    id: 7, date: '1/1', dow: '周五 · 元旦放假', type: 'flex',
+    ttl: '🌧️ 元旦机动休整日（强风雨预警）',
+    base: 'New Plymouth（第 5 晚）',
+    drive: '🚗 市区慢节奏',
+    wx: '⚠️ 暴风雨预警 · 山上 50mm · 阵风95km/h', wxCls: 'storm',
+    routeKeys: [],
+    stops: [
+      { t: '10:30', n: 'Len Lye Centre / Govett-Brewster 美术馆', en: 'Len Lye Centre (Contemporary Art & Architecture)', lat: -39.0566, lng: 174.0725,
+         desc: '波浪镜面不锈钢外立面本身就是建筑奇观，动态雕塑很酷（出发前核对元旦当天开放时间）。' },
+      { t: '下午', n: '海边看大浪 + 咖啡馆休整 / 备选冲山', en: 'New Plymouth Rest Day (or Pouākai if clears)', lat: -39.0556, lng: 174.0752, base: true,
+         desc: '目前预报这天风暴最强，大概率不能上山。如果临近 48 小时预报大反转放晴，则立刻把 Pouākai Tarns 提前到今天！' }
+    ],
+    alert: '⚠️ 目前预报 1/1 Taranaki 山上 50mm 暴雨 + 阵风 95 km/h，绝对不要硬闯 Pouākai。留作室内休整，把体力留给 1/3 晴天窗口！'
+  },
+  {
+    id: 8, date: '1/2', dow: '周六 · 可能上班', type: 'work',
+    ttl: '大风天上班 / Pouākai 第二备选窗口',
+    base: 'New Plymouth（第 6 晚）',
+    drive: '🚗 市区',
+    wx: '大风阵雨 · 山上 11mm · 阵风94km/h', wxCls: 'rain',
+    routeKeys: [],
+    stops: [
+      { t: '11:00', n: 'New Plymouth 远程办公（如需）', en: 'Optional Workday (NZ 11:00–19:00)', lat: -39.0556, lng: 174.0752, base: true,
+         desc: '预报山上阵风仍有 94 km/h，这天上班完全不亏。若临时放假且风提前减弱，也可冲山或去精灵森林补漏。' }
+    ],
+    tip: '1/2 晚上早睡并提前打包好行李，准备明天清晨 06:00 冲 Pouākai Tarns + 下午北上回奥克兰！'
+  },
+  {
+    id: 9, date: '1/3', dow: '周日 · 放假 & 返程', type: 'hike',
+    ttl: '🌋 主菜 #2：清晨 Pouākai Tarns 雪山倒影 → 北上奥克兰',
+    base: '奥克兰机场附近（住 1 晚）',
+    drive: '🚗 登山口 18 km + 北上 352 km（约 4h55）',
+    wx: '✨ 雨停转晴 · 市区 0mm · 山上风降', wxCls: 'gold',
+    routeKeys: ['np_mangorei', 'newplymouth_akl'],
+    stops: [
+      { t: '06:00', n: 'Mangorei 步道口出发', en: 'Mangorei Track Trailhead (20m from town)', lat: -39.1932, lng: 174.0510,
+         desc: '一早出发最容易抓到无云山顶！前 1.5 小时是林中木台阶爬升，风景在出林线之后。',
+         yt: 'https://www.youtube.com/watch?v=cniRtOU2Lk4', ytLabel: '中文实走(9m)' },
+      { t: '08:30', n: 'Pouākai Tarns 雪山倒影湖', en: 'Pouākai Tarns (1,200m)', lat: -39.2400, lng: 174.0220,
+         desc: '新西兰最经典明信片视角——高山水塘倒映完整锥形雪山 Mount Taranaki！往返全程约 5–5.5 小时，12:00 回到停车场。',
+         yt: 'https://www.youtube.com/watch?v=gR-K23CZZs8', ytLabel: 'Pouākai 实拍(14m)' },
+      { t: '14:30', n: 'Three Sisters & Elephant Rock（视退潮顺路停）', en: 'Tongaporutu Black Sand Beach', lat: -38.8170, lng: 174.5930, opt: true,
+         desc: '从 New Plymouth 往北开 1 小时即到。退潮前后 2 小时才能走下黑沙滩拍海蚀柱倒映 Taranaki，出发前查潮汐，合适就停 40 分钟。' },
+      { t: '备选', n: 'Wairere Falls（若 Pouākai 已提前走完）', en: 'Wairere Falls Lookout (1.5h return)', lat: -37.7347, lng: 175.8794, opt: true,
+         desc: '如果 1/1 或 1/2 已经走完了 Pouākai，这天时间很宽裕，北上绕一点路可以走北岛最高瀑布 Wairere Falls。',
+         yt: 'https://www.youtube.com/watch?v=T_r-n2By6xQ', ytLabel: '瀑布实拍(8m)' },
+      { t: '19:30', n: 'GO Rentals 22:00 前还车 → 入住奥克兰机场酒店', en: 'GO Rentals Return (by 22:00) → AKL Airport Hotel', lat: -37.0082, lng: 174.7850, base: true,
+         desc: '满油还车。GO 接驳车 18:00 结束，22:00 前自助投钥匙箱后打 5 分钟 Uber（~NZ$15–20）去国际航站楼对面酒店，明天清晨走路去值机！' }
+    ],
+    tip: '1/3 爬完山再开 4.5–5 小时回奥克兰会有点累，两人轮流开最稳。'
+  },
+  {
+    id: 10, date: '1/4', dow: '周一', type: 'depart',
+    ttl: '清晨步行去航站楼值机 → 飞返悉尼',
+    base: '回到悉尼',
+    drive: '✈️ 07:30 AKL → 09:05 SYD',
+    wx: '多云 · 14–22°C', wxCls: '',
+    routeKeys: [],
+    stops: [
+      { t: '05:30', n: '奥克兰国际航站楼值机登机', en: 'Auckland International Airport (TN1421 / QF142)', lat: -37.0082, lng: 174.7850, base: true,
+         desc: '车已于 1/3 晚还完！05:30 从航站楼对面酒店轻松步行值机，07:30 起飞，09:05 悉尼时间落地 SYD T1。' }
+    ],
+    alert: '✈️ 09:05 落地悉尼 SYD T1，注意提前安排回程当天的接驳与行程。'
+  }
+];
+
+const CHECKLIST = [
+  {
+    group: '✅ 已确认预订（存档单号）',
+    items: [
+      { id: 'flights', done: true, t: '往返机票已出票', d: '12/25 QF003 09:45 SYD→14:50 AKL；1/4 TN1421/QF142 07:30 AKL→09:05 SYD。' },
+      { id: 'car', done: true, t: '租车已订：GO Rentals Corolla Hybrid', d: '12/25 15:30 取 → 1/3 22:00 还（A$729.57，含免费额外司机，到店付 $0）。' },
+      { id: 'ins', done: true, t: '全险已买：RentalCover.com', d: '到 GO Rentals 柜台坚决拒绝任何额外保险推销！' },
+      { id: 'doc_reg', done: true, t: '12/27 Tongariro DOC 免费徒步登记已完成', d: '已登记并收到 DOC 确认邮件（保存好 DOC 客户编号给 Shuttle 检票用）。' }
+    ]
+  },
+  {
+    group: '🚨 今晚（12/24）立刻办',
+    items: [
+      { id: 'go_checkin', t: '做 GO Rentals 在线值机', d: 'DiscoverCars 确认邮件里有 Online Check-in 链接，提前填完明天取车省排队。' },
+      { id: 'shuttle', t: '确认 / 补订 12/27 Tongariro 商业 Shuttle 接驳车', d: '邮箱未见商业大巴确认单；如还没订，推荐 Backyard Tours Ketetahi 单程（NZ$156/2人）。' },
+      { id: 'h_rot', t: '订 12/25 Rotorua 酒店（1 晚）+ 备圣诞干粮', d: 'Regent of Rotorua（圣诞夜随时入住最稳）或 STAY 280（4.9★ 需确认锁盒）。备 25 晚饭 & 26 早饭。' }
+    ]
+  },
+  {
+    group: '🏨 后续住宿预订（共 9 晚）',
+    items: [
+      { id: 'h_tur', t: '订 Tongariro 区域住宿（12/26–28，2 晚）', d: '可选 Tongariro Suites / Riverstone 或附近本地 Lodge。' },
+      { id: 'h_np', t: '订 New Plymouth 住宿（12/28–1/3，6 晚办公）', d: '重点确认高速 Wi-Fi、办公桌与免费停车。' },
+      { id: 'h_akl', t: '订奥克兰机场酒店（1/3–4，1 晚）', d: '首选 Te Arikinui Pullman（4.7★，国际航站楼对面 100m，1/4 清晨走路 2 分钟值机）。' }
+    ]
+  },
+  {
+    group: '📅 日历冲突 & 出行证件',
+    items: [
+      { id: 'ccard', t: '带 主驾驶人本人印有卡号的实体信用卡（取车硬性要求！）', d: 'Visa/MC/Amex 均可，不收 Debit Card / Apple Pay / 无卡号卡，押金 NZ$2,000。' },
+      { id: 'docs', t: '核对护照 + 澳洲驾照原件（两人）+ NZeTA', d: '两人都开车的话，两本驾照原件都带上（免费加 1 名额外司机）。' },
+      { id: 'tennis', t: '处理出行期间悉尼固定日程请假', d: '提前请假避免冲突。' },
+      { id: 'shower', t: '确认 1/4 回悉尼当天的预约安排', d: '回程 09:05 落地，上午预约请提前改期。' }
+    ]
+  },
+  {
+    group: '🎒 山区徒步与温泉装备（含 DOC 必带）',
+    items: [
+      { id: 'doc_kit', t: '卫生纸 + 免洗洗手液 + 遮阳帽 + 每人 2–3L 水 + 午餐', d: 'DOC 特别提醒：Tongariro 沿途厕所无纸无洗手液，且全程几乎无遮阴无补给！' },
+      { id: 'shell', t: '防风防水冲锋衣 + 保暖中层 + 帽子手套', d: 'Tongariro 和 Taranaki 山顶清晨可能近 0–9°C 且风大，夏天也按秋冬穿。' },
+      { id: 'shoes', t: '防滑登山鞋（出发前刷干净鞋底）+ 头灯', d: '2025 山火后实施 Rāhui 保护令需清洁鞋底；陡峭碎石下坡无扶手需防滑。' },
+      { id: 'swim', t: '泳衣 + 拖鞋（Rotorua 温泉）+ 办公电脑充电器', d: 'Polynesian Spa 12/25 晚营业至 23:00；确认新西兰漫游或本地 eSIM。' }
+    ]
+  }
+];
+
+// ---- Map setup ----
+const map = L.map('map', { zoomControl: true }).setView([-38.45, 175.3], 7);
+const topoBase = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
+  attribution: 'Tiles &copy; Esri &mdash; World Topo Map', maxZoom: 18
+}).addTo(map);
+const satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+  attribution: 'Tiles &copy; Esri &mdash; World Imagery', maxZoom: 18
+});
+const osmLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '&copy; OpenStreetMap contributors', maxZoom: 19
+});
+let layerMode = 0; // 0: Esri Topo, 1: Esri Satellite, 2: OSM Street
+function toggleLayer() {
+  map.removeLayer(topoBase); map.removeLayer(satLayer); map.removeLayer(osmLayer);
+  layerMode = (layerMode + 1) % 3;
+  const btn = document.getElementById('btnTopo');
+  if (layerMode === 0) { topoBase.addTo(map); btn.textContent = '🛰️ 卫星图层'; btn.classList.remove('active'); }
+  else if (layerMode === 1) { satLayer.addTo(map); btn.textContent = '🛣️ 街道图层'; btn.classList.add('active'); }
+  else { osmLayer.addTo(map); btn.textContent = '⛰️ 地形图层'; btn.classList.add('active'); }
+}
+
+function gmapsUrl(lat, lng) {
+  return `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+}
+
+// Build per-day Leaflet layers
+const dayLayers = [];
+const allPts = [];
+
+DAYS.forEach((d, di) => {
+  const col = TYPE_META[d.type].color;
+  const grp = { markers: [], lines: [], pts: [] };
+
+  // Real OSRM road polylines
+  (d.routeKeys || []).forEach(rk => {
+    const rt = ROUTES[rk];
+    if (rt && rt.coords && rt.coords.length > 1) {
+      const isMainLoop = ['akl_rotorua', 'rotorua_turangi', 'turangi_newplymouth', 'newplymouth_akl'].includes(rk);
+      const poly = L.polyline(rt.coords, {
+        color: col,
+        weight: isMainLoop ? 4.5 : 3.5,
+        opacity: isMainLoop ? 0.85 : 0.72,
+        dashArray: isMainLoop ? null : '6 6'
+      }).bindTooltip(`${d.date} · ${rt.km} km（约 ${Math.floor(rt.min/60)}h${String(rt.min%60).padStart(2,'0')}）`, { sticky: true });
+      grp.lines.push(poly);
+      rt.coords.forEach(pt => { grp.pts.push(pt); allPts.push(pt); });
+    }
+  });
+
+  // If Tongariro Crossing day, connect Mangatepopo -> Red Crater -> Ketetahi with dashed hike trail
+  if (d.id === 2) {
+    const hikeCoords = [[-39.1462, 175.5819], [-39.1400, 175.6180], [-39.1328, 175.6525], [-39.1050, 175.6610], [-39.0695, 175.6524]];
+    const hikeLine = L.polyline(hikeCoords, { color: '#dc2626', weight: 4, dashArray: '5 6', opacity: 0.95 })
+      .bindTooltip('Tongariro Alpine Crossing 徒步线（19.4 km）', { sticky: true });
+    grp.lines.push(hikeLine);
+    hikeCoords.forEach(pt => grp.pts.push(pt));
+  }
+  // If Pouakai Tarns day, connect Mangorei trailhead -> Pouakai Tarns
+  if (d.id === 9) {
+    const tCoords = [[-39.1932, 174.0510], [-39.2180, 174.0360], [-39.2400, 174.0220]];
+    const tLine = L.polyline(tCoords, { color: '#dc2626', weight: 4, dashArray: '5 6', opacity: 0.95 })
+      .bindTooltip('Mangorei → Pouākai Tarns 徒步线（往返 5h）', { sticky: true });
+    grp.lines.push(tLine);
+  }
+
+  // Stop markers
+  d.stops.forEach((s, si) => {
+    const cls = s.base ? 'base' : (s.opt ? 'opt' : '');
+    const style = s.opt
+      ? `color:${col};border-color:${col}`
+      : `background:${col}`;
+    const label = s.base ? '🏨' : (s.opt ? '◆' : (si + 1));
+    const sz = s.base ? 30 : 26;
+    const icon = L.divIcon({
+      className: '',
+      html: `<div class="mk ${cls}" style="${style}">${label}</div>`,
+      iconSize: [sz, sz],
+      iconAnchor: [sz/2, sz/2]
+    });
+    const ytBtn = s.yt ? `<a class="pop-btn yt" href="${s.yt}" target="_blank">▶ ${s.ytLabel || '实拍视频'}</a>` : '';
+    const popHtml = `
+      <div class="pop-title">${d.date} · ${s.n}</div>
+      <div class="pop-en">${s.en} · ${s.t}</div>
+      <div class="pop-desc">${s.desc}</div>
+      <div>
+        <a class="pop-btn" href="${gmapsUrl(s.lat, s.lng)}" target="_blank">📍 Google Maps 导航</a>
+        ${ytBtn}
+      </div>`;
+    const m = L.marker([s.lat, s.lng], { icon }).bindPopup(popHtml, { maxWidth: 280 });
+    grp.markers.push(m);
+    grp.pts.push([s.lat, s.lng]);
+    allPts.push([s.lat, s.lng]);
+  });
+
+  dayLayers.push(grp);
+});
+
+// Overview base camp markers (cleaner full-loop view)
+const overviewBases = [
+  { name: '奥克兰机场 AKL', sub: '12/25 14:50 落地 · 1/3 晚住机场 · 1/4 07:30 飞返', lat: -37.0082, lng: 174.7850, col: '#0f766e', badge: '✈️' },
+  { name: 'Rotorua（住 1 晚）', sub: '12/25–26 · 温泉 + 红杉林蓝线 + Te Auheke 瀑布', lat: -38.1368, lng: 176.2497, col: '#0d9488', badge: '1' },
+  { name: 'Tūrangi（住 2 晚）', sub: '12/26–28 · 12/27 Tongariro Crossing 黄金晴窗', lat: -38.9896, lng: 175.8083, col: '#dc2626', badge: '2' },
+  { name: 'New Plymouth（住 6 晚）', sub: '12/28–1/3 · 上班基地 + 精灵森林 + 灯光节 + Pouākai Tarns', lat: -39.0556, lng: 174.0752, col: '#2563eb', badge: '3' }
+];
+const overviewGroup = L.layerGroup();
+['akl_rotorua', 'rotorua_turangi', 'turangi_newplymouth', 'newplymouth_akl'].forEach((rk, idx) => {
+  const cols = ['#0d9488', '#dc2626', '#2563eb', '#0f766e'];
+  const labels = ['第 1 段：奥克兰 → Rotorua', '第 2 段：Rotorua → Tūrangi', '第 3 段：Tūrangi → New Plymouth', '第 4 段：New Plymouth → 奥克兰'];
+  const rt = ROUTES[rk];
+  if (rt) {
+    L.polyline(rt.coords, { color: cols[idx], weight: 4.5, opacity: 0.85 })
+      .bindTooltip(`${labels[idx]} · ${rt.km} km（约 ${Math.floor(rt.min/60)}h${String(rt.min%60).padStart(2,'0')}）`, { sticky: true })
+      .addTo(overviewGroup);
+  }
+});
+// Key attraction pins on overview (distinct from base camps)
+const overviewHighlights = [
+  { name: 'Te Auheke 苔藓瀑布', lat: -38.1200, lng: 176.4180, col: '#0d9488', day: 1 },
+  { name: 'Tongariro Crossing 翡翠湖', lat: -39.1328, lng: 175.6525, col: '#dc2626', day: 2 },
+  { name: 'Pouākai Tarns 雪山倒影', lat: -39.2400, lng: 174.0220, col: '#dc2626', day: 9 },
+  { name: 'Kamahi 精灵森林 & Dawson Falls', lat: -39.3257, lng: 174.1045, col: '#0d9488', day: 5 },
+  { name: 'Three Sisters 黑沙滩', lat: -38.8170, lng: 174.5930, col: '#64748b', day: 9 }
+];
+overviewHighlights.forEach(h => {
+  const icon = L.divIcon({
+    className: '',
+    html: `<div class="mk" style="background:${h.col};width:22px;height:22px;font-size:10px">★</div>`,
+    iconSize: [22, 22], iconAnchor: [11, 11]
+  });
+  L.marker([h.lat, h.lng], { icon })
+    .bindPopup(`<div class="pop-title">${h.name}</div><a class="pop-btn" href="javascript:selectDay(${h.day})">查看当天详情</a>`)
+    .addTo(overviewGroup);
+});
+overviewBases.forEach(b => {
+  const icon = L.divIcon({
+    className: '',
+    html: `<div class="mk base" style="background:${b.col}">${b.badge}</div>`,
+    iconSize: [30, 30], iconAnchor: [15, 15]
+  });
+  L.marker([b.lat, b.lng], { icon })
+    .bindPopup(`<div class="pop-title">${b.name}</div><div class="pop-desc">${b.sub}</div><a class="pop-btn" href="${gmapsUrl(b.lat, b.lng)}" target="_blank">📍 Google Maps</a>`)
+    .addTo(overviewGroup);
+});
+
+function clearMapLayers() {
+  map.removeLayer(overviewGroup);
+  dayLayers.forEach(g => {
+    g.markers.forEach(m => map.removeLayer(m));
+    g.lines.forEach(l => map.removeLayer(l));
+  });
+}
+
+let selectedDay = -1;
+function showAll() {
+  selectedDay = -1;
+  clearMapLayers();
+  overviewGroup.addTo(map);
+  if (allPts.length) map.fitBounds(allPts, { padding: [42, 42] });
+  document.querySelectorAll('.day').forEach(el => el.classList.remove('sel', 'dim'));
+  document.getElementById('btnAll').classList.add('active');
+  document.getElementById('mapBanner').classList.remove('show');
+}
+
+function selectDay(idx, keepOpen) {
+  if (selectedDay === idx && !keepOpen) { showAll(); return; }
+  selectedDay = idx;
+  clearMapLayers();
+  const d = DAYS[idx];
+  const g = dayLayers[idx];
+  g.lines.forEach(l => l.addTo(map));
+  g.markers.forEach(m => m.addTo(map));
+  if (g.pts.length === 1) map.setView(g.pts[0], 13);
+  else if (g.pts.length > 1) map.fitBounds(g.pts, { padding: [55, 55], maxZoom: 13 });
+
+  document.querySelectorAll('.day').forEach(el => {
+    const i = Number(el.dataset.idx);
+    el.classList.toggle('sel', i === idx);
+    el.classList.toggle('dim', i !== idx);
+  });
+  document.getElementById('btnAll').classList.remove('active');
+  document.getElementById('mbTitle').textContent = `${d.date} ${d.dow} · ${d.ttl}`;
+  document.getElementById('mbSub').textContent = `${d.drive} · 住：${d.base}`;
+  document.getElementById('mapBanner').classList.add('show');
+
+  // Scroll card into view smoothly
+  const card = document.querySelector(`.day[data-idx="${idx}"]`);
+  if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function focusStop(dayIdx, stopIdx, ev) {
+  if (ev) ev.stopPropagation();
+  if (selectedDay !== dayIdx) selectDay(dayIdx, true);
+  const m = dayLayers[dayIdx].markers[stopIdx];
+  if (m) {
+    map.flyTo(m.getLatLng(), 13, { duration: 0.6 });
+    setTimeout(() => m.openPopup(), 350);
+  }
+}
+
+// ---- Render Day Cards ----
+function renderDays(filter = 'all') {
+  const box = document.getElementById('daysContainer');
+  box.innerHTML = '';
+  DAYS.forEach((d, idx) => {
+    if (filter !== 'all' && d.type !== filter) return;
+    const meta = TYPE_META[d.type];
+    const el = document.createElement('div');
+    el.className = 'day' + (selectedDay === idx ? ' sel' : (selectedDay >= 0 ? ' dim' : ''));
+    el.dataset.idx = idx;
+    el.style.setProperty('--c', meta.color);
+
+    const stopsHtml = d.stops.map((s, si) => {
+      const numStyle = s.opt
+        ? `color:${meta.color};border-color:${meta.color}`
+        : `background:${meta.color}`;
+      const numLbl = s.base ? '🏨' : (s.opt ? '◆' : (si + 1));
+      const ytLink = s.yt
+        ? `<a class="mini-link yt" href="${s.yt}" target="_blank" onclick="event.stopPropagation()">▶ ${s.ytLabel || '视频'}</a>`
+        : '';
+      return `
+        <li class="stop-item ${s.opt ? 'opt' : ''}" onclick="focusStop(${idx}, ${si}, event)">
+          <span class="stop-num" style="${numStyle}">${numLbl}</span>
+          <span class="stop-tm">${s.t}</span>
+          <div class="stop-info">
+            <div class="stop-name">${s.n} <span class="stop-en">${s.en}</span></div>
+            <div class="stop-desc">${s.desc}</div>
+            <div class="stop-links">
+              <a class="mini-link" href="${gmapsUrl(s.lat, s.lng)}" target="_blank" onclick="event.stopPropagation()">📍 导航</a>
+              ${ytLink}
+            </div>
+          </div>
+        </li>`;
+    }).join('');
+
+    let extraBoxes = '';
+    if (d.work) extraBoxes += `<div class="box work">${d.work}</div>`;
+    if (d.tip) extraBoxes += `<div class="box tip">${d.tip}</div>`;
+    if (d.alert) extraBoxes += `<div class="box alert">${d.alert}</div>`;
+
+    el.innerHTML = `
+      <div class="day-top">
+        <div><span class="day-date">${d.date}</span><span class="day-dow">${d.dow}</span></div>
+        <span class="tag" style="background:${meta.color}">${meta.tag}</span>
+      </div>
+      <div class="day-ttl">${d.ttl}</div>
+      <div class="day-sub">
+        <span>🛏 <b>${d.base}</b></span>
+        <span>${d.drive}</span>
+      </div>
+      <div class="day-sub" style="margin-top:4px;">
+        <span class="wx-pill ${d.wxCls}">${d.wx}</span>
+      </div>
+      <div class="day-body">
+        <ul class="stops">${stopsHtml}</ul>
+        ${extraBoxes}
+      </div>`;
+    el.onclick = () => selectDay(idx);
+    box.appendChild(el);
+  });
+}
+
+function setFilter(f) {
+  document.querySelectorAll('.flt').forEach(el => el.classList.toggle('active', el.dataset.f === f));
+  renderDays(f);
+}
+
+// ---- Render Weather Table ----
+function renderWeather() {
+  const tbody = document.querySelector('#wxTable tbody');
+  tbody.innerHTML = WEATHER.map(w => {
+    const cls = w.highlight ? 'row-gold' : (w.warn ? 'row-warn' : '');
+    const tonBar = Math.min(54, Math.round(w.ton_rain * 1.8));
+    const tarBar = Math.min(54, Math.round(w.tar_rain * 1.1));
+    const tonCol = w.ton_rain <= 1 ? '#16a34a' : (w.ton_rain >= 15 ? '#dc2626' : '#0284c7');
+    const tarCol = w.tar_rain <= 2 ? '#16a34a' : (w.tar_rain >= 20 ? '#dc2626' : '#0284c7');
+    return `
+      <tr class="${cls}">
+        <td style="white-space:nowrap"><b>${w.date}</b><br/><span style="color:#64748b;font-size:10.5px">${w.tag}</span></td>
+        <td>
+          <div style="white-space:nowrap">${w.ton_rain}mm · 风 ${w.ton_gust}</div>
+          <div class="bar-wrap"><div class="bar" style="width:${Math.max(4, tonBar)}px;background:${tonCol}"></div><span style="font-size:10px;color:#64748b;white-space:nowrap">${w.ton_temp}</span></div>
+        </td>
+        <td>
+          <div style="white-space:nowrap">${w.tar_rain}mm · 风 ${w.tar_gust}</div>
+          <div class="bar-wrap"><div class="bar" style="width:${Math.max(4, tarBar)}px;background:${tarCol}"></div><span style="font-size:10px;color:#64748b;white-space:nowrap">${w.tar_temp}</span></div>
+        </td>
+        <td style="font-size:11px;line-height:1.35">${w.note}</td>
+      </tr>`;
+  }).join('');
+}
+
+// ---- Render Checklist with localStorage ----
+const CHK_KEY = 'nz_xmas_2026_checklist_v2';
+let chkState = {};
+try { chkState = JSON.parse(localStorage.getItem(CHK_KEY) || '{}'); } catch (e) {}
+
+function renderChecklist() {
+  const box = document.getElementById('chkContainer');
+  let total = 0, done = 0;
+  box.innerHTML = CHECKLIST.map(g => {
+    const itemsHtml = g.items.map(it => {
+      total++;
+      const checked = (it.id in chkState) ? !!chkState[it.id] : !!it.done;
+      if (checked) done++;
+      return `
+        <label class="chk-item ${checked ? 'done' : ''}">
+          <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleChk('${it.id}', this.checked)" />
+          <div class="chk-txt"><b>${it.t}</b><span class="chk-desc">${it.d}</span></div>
+        </label>`;
+    }).join('');
+    return `<div class="chk-group"><h3>${g.group}</h3>${itemsHtml}</div>`;
+  }).join('');
+  document.getElementById('chkProgressText').textContent = `${done} / ${total} 已完成`;
+  document.getElementById('chkProgressFill').style.width = `${total ? Math.round(done/total*100) : 0}%`;
+}
+
+function toggleChk(id, val) {
+  chkState[id] = val;
+  try { localStorage.setItem(CHK_KEY, JSON.stringify(chkState)); } catch (e) {}
+  renderChecklist();
+}
+
+// ---- Tabs & Mobile ----
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
+}
+function toggleExpand() {
+  const wrap = document.getElementById('mapWrap');
+  const ex = wrap.classList.toggle('expanded');
+  document.getElementById('btnExpand').textContent = ex ? '⤡ 收起地图' : '⤢ 放大地图';
+  setTimeout(() => map.invalidateSize(), 280);
+}
+
+// Init
+renderDays();
+renderWeather();
+renderChecklist();
+showAll();
+</script>
+</body>
+</html>
