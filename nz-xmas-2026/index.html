@@ -400,97 +400,94 @@ const DAYS = [
   },
   {
     id: 1, date: '12/26', dow: '周六 · Boxing Day', type: 'forest',
-    ttl: '红杉林蓝线 + Te Auheke 瀑布 + 温泉 → Tūrangi',
-    base: 'Tūrangi（连住 2 晚 · 第 1 晚）',
+    ttl: '自然醒 → 红杉林蓝线 + Te Auheke 瀑布 + 温泉 → Tongariro',
+    base: 'Tongariro 区域（连住 2 晚 · 第 1 晚）',
     drive: '🚗 公园 34 km + 南下 129 km（约 2h30）',
     wx: '阵雨 · 14–24°C · 3.5mm', wxCls: 'rain',
     routeKeys: ['rotorua_teauheke', 'rotorua_turangi'],
     stops: [
-      { t: '07:00', n: '红杉林蓝线（巨型红杉 + 参天大蕨）', en: 'Redwoods — Waitawa Walk (Blue Loop, 3.4km)', lat: -38.1559, lng: 176.2727,
-         desc: '7 点人最少光线最好，留足 1.5h。前半段覆盖 1901 年百年加州红杉，后半段满眼参天大树蕨。已排除 Treewalk 吊桥和黄/紫/黑线。' },
-      { t: '09:15', n: 'Te Auheke 苔藓林与瀑布', en: 'Te Auheke Track / Cascade Falls (1.5km)', lat: -38.1200, lng: 176.4180,
+      { t: '09:30', n: '红杉林蓝线（巨型红杉 + 参天大蕨）', en: 'Redwoods — Waitawa Walk (Blue Loop, 3.4km)', lat: -38.1559, lng: 176.2727,
+         desc: '睡到自然醒再出门（NZ 09:30 = 悉尼 07:30），留足 1.5h 慢慢走。前半段覆盖 1901 年百年加州红杉，后半段满眼参天大树蕨。已排除 Treewalk 吊桥和黄/紫/黑线。' },
+      { t: '11:30', n: 'Te Auheke 苔藓林与瀑布', en: 'Te Auheke Track / Cascade Falls (1.5km)', lat: -38.1200, lng: 176.4180,
          desc: '开车约 30 分钟到 Lake Ōkataina 旁。40 分钟往返，苔藓老林 + 树蕨崖壁 + 10 米瀑布，评价扎实且不受森林采伐影响。' },
-      { t: '11:30', n: '森林木桶浴 / 毛利水疗（二选一）', en: 'Secret Spot Hot Tubs / Wai Ariki Spa', lat: -38.1725, lng: 176.2654, opt: true,
-         desc: '若 25 号没泡够：Secret Spot 就在红杉林 Waipa 入口旁（Google 4.8，独立雪松木桶浴），或市区湖畔 Wai Ariki（Google 4.7）。' },
-      { t: '15:30', n: '抵达 Tūrangi · 补给早睡', en: 'Tūrangi (Tongariro Base)', lat: -38.9896, lng: 175.8083, base: true,
-         desc: '开车 1h47 抵达。去 New World 超市买明天爬山的水、三明治和能量棒，早睡备战 20km 火山穿越！' }
+      { t: '13:15', n: '午饭 + 森林木桶浴 / 毛利水疗（可选）', en: 'Secret Spot Hot Tubs / Wai Ariki Spa', lat: -38.1725, lng: 176.2654, opt: true,
+         desc: '如果 25 晚没泡够：Secret Spot 就在红杉林旁（45 分钟独立雪松木桶浴，NZ$92/2人），或市区湖畔 Wai Ariki（1h NZ$198）。' },
+      { t: '17:00', n: '抵达 Tongariro 基地 · 补给早睡', en: 'Tūrangi / National Park Area', lat: -38.9896, lng: 175.8083, base: true,
+         desc: '15:30 从 Rotorua 出发，开 1h45 抵达。去 New World 超市买明天爬山的 4–6L 水、午餐三明治和零食，晚上早点睡！' }
     ],
-    tip: '不排 Whirinaki（来回 7 小时，放在 Crossing 前一天太累）。26 号晚上把明天爬山的冲锋衣、2L 水、头灯全部装包。'
+    tip: '不排 Whirinaki（来回 7 小时，放在 Crossing 前一天太累）。26 晚把明天爬山的冲锋衣、水、卫生纸、洗手液、遮阳帽全部装包。'
   },
   {
-    id: 2, date: '12/27', dow: '周日', type: 'hike',
-    ttl: '🌋 主菜 #1：Tongariro Alpine Crossing 全天穿越',
-    base: 'Tūrangi（第 2 晚）',
-    drive: '🚌 坐官方 Shuttle（单程 40 分钟）',
+    id: 2, date: '12/27', dow: '周日 · 稍微早起日', type: 'hike',
+    ttl: '🌋 主菜 #1：Tongariro Alpine Crossing（选 08:00/09:00 班次）',
+    base: 'Tongariro 区域（第 2 晚）',
+    drive: '🚗 自驾停 Ketetahi + 单程 Shuttle（不赶 14:30 返程车）',
     wx: '✨ 黄金窗口 · 山顶 7–15°C · 0.3mm · 阵风22km/h', wxCls: 'gold',
     routeKeys: ['turangi_mangatepopo'],
     stops: [
-      { t: '06:30', n: 'Tūrangi 坐 Shuttle 出发', en: 'Tongariro Crossing Shuttle Pickup', lat: -38.9896, lng: 175.8083, base: true,
-         desc: '单向穿越路线必须坐 Shuttle，不要自己开车去起点（4 小时限停）。' },
-      { t: '07:30', n: 'Mangatepopo 起点开走', en: 'Mangatepopo Car Park', lat: -39.1462, lng: 175.5819,
+      { t: '07:30', n: '住处出发 → 开车停 Ketetahi 终点停车场', en: 'Drive to Ketetahi Car Park → 08:00/09:00 Shuttle', lat: -39.0695, lng: 175.6524,
+         desc: '选 08:00 或 09:00 的 Ketetahi 单程 Shuttle（09:00 班次甚至 08:15 再出门就行！）。比 05:30 往返大巴多睡 2 小时，而且走完直接回自己车上，不用赶 14:30 返程车。' },
+      { t: '08:30', n: 'Mangatepopo 起点开走', en: 'Mangatepopo Car Park', lat: -39.1462, lng: 175.5819,
          desc: '经 Soda Springs 爬升 Devil’s Staircase，进入壮观的 South Crater 火山盆地。',
          yt: 'https://www.youtube.com/watch?v=Ut3L_ncoQHs', ytLabel: 'The Dombs 实拍(24m)' },
-      { t: '11:00', n: '红火山口 & 翡翠湖群', en: 'Red Crater (1,886m) & Emerald Lakes', lat: -39.1328, lng: 175.6525,
+      { t: '12:00', n: '红火山口 & 翡翠湖群', en: 'Red Crater (1,886m) & Emerald Lakes', lat: -39.1328, lng: 175.6525,
          desc: '全线精华！俯瞰蓝绿火山湖与 Blue Lake，山脊风大注意防风保暖。',
          yt: 'https://www.youtube.com/watch?v=zGu_1bX0qjM', ytLabel: '1月实拍 4K(15m)' },
-      { t: '15:00', n: 'Ketetahi 终点汇合 Shuttle 返程', en: 'Ketetahi Car Park', lat: -39.0695, lng: 175.6524,
-         desc: '全程 19.4 km / 约 7–8 小时。回 Tūrangi 吃顿大餐拉伸放松。' }
+      { t: '16:30', n: '走回 Ketetahi 停车场取车回酒店', en: 'Ketetahi Car Park (closes 19:00)', lat: -39.0695, lng: 175.6524, base: true,
+         desc: '全程 19.4 km / 约 7–8 小时。夏天 20:45 才天黑、停车场 19:00 关门，哪怕 09:00 坐车 17:30 走完也绰绰有余！' }
     ],
     tip: '✅ DOC 免费登记已完成！⚠️ 记得确认商业 Shuttle 是否已订（检票要 DOC 编号 + 车牌号）。DOC 必带提醒：沿途厕所无卫生纸/洗手液需自备、几乎无遮阴需带遮阳帽 + 每人 2–3L 水 + 午餐；出发前刷干净鞋底（2025 山火 Rāhui 保护令）。26 晚 & 27 早查 NIWA 红火山口实时天气。'
   },
   {
-    id: 3, date: '12/28', dow: '周一 · 中午起上班', type: 'work',
-    ttl: '上午横穿北岛去西海岸 → 中午起远程办公',
+    id: 3, date: '12/28', dow: '周一 · 下午起上班', type: 'work',
+    ttl: '睡饱再出发 → 横穿北岛去西海岸 → 下午连网办公',
     base: 'New Plymouth（连住 6 晚 · 第 1 晚）',
-    drive: '🚗 288 km · 约 3h59（北线 SH41→SH4→SH3）',
+    drive: '🚗 288 km · 约 3h30–4h（北线 SH41→SH4→SH3）',
     wx: '多云偶阵雨 · 17–21°C · 2.4mm', wxCls: '',
     routeKeys: ['turangi_newplymouth'],
     stops: [
-      { t: '07:30', n: 'Tūrangi 早起出发', en: 'Depart Tūrangi via SH41 → SH4 → SH3', lat: -38.9896, lng: 175.8083,
-         desc: '走北线经 Taumarunui、Te Kūiti、Awakino Gorge 沿海进 New Plymouth。切勿走 SH43 遗忘世界公路（慢 1 小时且全程无信号）。' },
-      { t: '11:30', n: '抵达 New Plymouth · 入住办公', en: 'New Plymouth CBD (The State Hotel 等)', lat: -39.0556, lng: 174.0752, base: true,
-         desc: '中午抵达连上 Wi-Fi 开工。之后连住 6 晚不搬行李，城市补给餐饮比小镇舒服很多。' },
+      { t: '09:30', n: '睡饱退房出发（相当于悉尼 07:30）', en: 'Depart Tongariro via SH41 → SH4 → SH3', lat: -38.9896, lng: 175.8083,
+         desc: '前一天刚走完 20km 别早起赶路！09:30 从容出发（如住 Horopito/National Park 开车仅 3 小时出头）。切勿走 SH43 遗忘世界公路（慢 1 小时且全程无信号）。' },
+      { t: '13:30', n: '抵达 New Plymouth · 入住开干', en: 'New Plymouth CBD', lat: -39.0556, lng: 174.0752, base: true,
+         desc: '新西兰 13:30–14:00 = 悉尼 11:30–12:00，刚好接上你中午/下午开始上班！之后连住 6 晚不搬行李。' },
       { t: '19:45', n: '下班海边散步（可选）', en: 'New Plymouth Coastal Walkway', lat: -39.0545, lng: 174.0705, opt: true,
          desc: '下班后天还亮着，海风吹吹放松双腿。' }
     ],
-    work: '💻 上班提醒：12/28 中午/下午起开工（若指悉尼 12:00 = 新西兰 14:00，上午开车时间非常充裕；若指新西兰 12:00 则 07:30 准时发车）。'
+    work: '💻 时差红利：悉尼中午 12:00–13:00 上班 = 新西兰 14:00–15:00！所以 09:30 再发车完全来得及，不用起大早。'
   },
   {
     id: 4, date: '12/29', dow: '周二 · 上班', type: 'work',
-    ttl: '雨天办公 + 下班看 Te Rewa Rewa 桥日落',
+    ttl: '睡到自然醒办公 + 下班看 Te Rewa Rewa 桥日落',
     base: 'New Plymouth（第 2 晚）',
     drive: '🚗 市区短途 6.4 km · 10 分钟',
     wx: '阵雨 · 18–21°C · 14mm', wxCls: 'rain',
     routeKeys: ['np_terewarewa'],
     stops: [
-      { t: '11:00', n: 'New Plymouth 远程办公', en: 'Workday (NZ 11:00–19:00 = SYD 09:00–17:00)', lat: -39.0556, lng: 174.0752, base: true,
-         desc: '预报山区下中雨，窝在酒店/咖啡馆上班完全不浪费好天气。' },
+      { t: '11:00', n: 'New Plymouth 远程办公（自然醒再上）', en: 'Workday (NZ 11:00–19:00 = SYD 09:00–17:00)', lat: -39.0556, lng: 174.0752, base: true,
+         desc: '早上睡到 09:30–10:00 慢悠悠吃早饭喝咖啡，11:00 准时上班。预报山区中雨，城里办公最舒服。' },
       { t: '19:45', n: 'Te Rewa Rewa 桥日落 + 海岸步道', en: 'Te Rewa Rewa Bridge', lat: -39.0358, lng: 174.1292,
-         desc: '距市区 10 分钟车程。白骨弧形桥框住 Mount Taranaki（若傍晚云散开非常出片），顺着 Coastal Walkway 走一段。' }
+         desc: '距市区 10 分钟车程。白骨弧形桥框住 Mount Taranaki（傍晚云散开非常出片），顺着 Coastal Walkway 走一段。' }
     ],
-    work: '💻 新西兰 11:00–19:00 上班 = 悉尼 09:00–17:00。上午 07:00–10:30 可睡懒觉或去市区好咖啡馆。'
+    work: '💻 上班日早上全都不排早起行程，把体力和睡眠留给两个核心徒步日。'
   },
   {
     id: 5, date: '12/30', dow: '周三 · 上班', type: 'work',
-    ttl: '清晨精灵森林苔藓步道 + 白天上班',
+    ttl: '雨天自然醒办公 + 下班海边 / 市区慢逛',
     base: 'New Plymouth（第 3 晚）',
-    drive: '🚗 往返约 127 km · 单程 55–60 分钟',
-    wx: '阵雨 · 山区 10–15°C · 6.7mm', wxCls: 'rain',
-    routeKeys: ['np_kamahi'],
+    drive: '🚗 市区轻松日',
+    wx: '阵雨 · 18–22°C · 12.5mm', wxCls: 'rain',
+    routeKeys: [],
     stops: [
-      { t: '07:00', n: '出发去国家公园东南侧', en: 'Drive to Dawson Falls Visitor Centre', lat: -39.0556, lng: 174.0752,
-         desc: '阴天小雨反而是看苔藓精灵森林最有氛围的时候！带雨衣防滑鞋。' },
-      { t: '08:00', n: 'Kamahi Loop 精灵森林 + Wilkies Pools + Dawson Falls', en: 'Goblin Forest (Kamahi Loop 30m) & Dawson Falls', lat: -39.3257, lng: 174.1045,
-         desc: '同一个停车场串起三条短步道：满树厚绿苔藓的精灵森林（30m）+ 冰川岩池 Wilkies Pools（40m）+ 顺路看 Dawson Falls（20m）。09:45 返程。',
-         yt: 'https://www.youtube.com/watch?v=fGqJf48E30w', ytLabel: '圣诞实拍(4m)' },
-      { t: '11:00', n: '回市区远程办公', en: 'New Plymouth (11:00–19:00)', lat: -39.0556, lng: 174.0752, base: true,
-         desc: '10:45 回到酒店冲杯咖啡准时上线。' }
+      { t: '11:00', n: 'New Plymouth 远程办公', en: 'Workday (NZ 11:00–19:00)', lat: -39.0556, lng: 174.0752, base: true,
+         desc: '原定这天早上 07:00 的精灵森林已挪到 1/1 放假白天（睡饱再去），今天早上彻底睡到自然醒！' },
+      { t: '19:30', n: '下班海边咖啡/晚餐（或提前逛灯光节）', en: 'New Plymouth Waterfront & CBD', lat: -39.0545, lng: 174.0705, opt: true,
+         desc: '如果 12/30 傍晚没下雨，也可以顺路去 Pukekura Park 灯光节，错开 12/31 跨年人潮。' }
     ],
-    work: '💻 如果 12/30 早上雨太大，可以把精灵森林挪到 12/31 早上或 1/1 雨歇时段，三天随时互换。'
+    work: '💻 精灵森林改到 1/1 放假上午 10:00 去，三个工作日早上都不用设早闹钟。'
   },
   {
     id: 6, date: '12/31', dow: '周四 · 上班 & 跨年', type: 'work',
-    ttl: '上班 + 跨年晚餐 + Pukekura 灯光节',
+    ttl: '自然醒上班 + 跨年晚餐 + Pukekura 灯光节',
     base: 'New Plymouth（第 4 晚）',
     drive: '🚗 市区步行 / 5 分钟车程',
     wx: '小雨 · 19–22°C · 7.8mm', wxCls: 'rain',
@@ -506,55 +503,56 @@ const DAYS = [
   },
   {
     id: 7, date: '1/1', dow: '周五 · 元旦放假', type: 'flex',
-    ttl: '🌧️ 元旦机动休整日（强风雨预警）',
+    ttl: '🌧️ 元旦睡到自然醒 → 精灵森林（雨歇窗口）+ 美术馆',
     base: 'New Plymouth（第 5 晚）',
-    drive: '🚗 市区慢节奏',
+    drive: '🚗 市区，若雨势允许加 1h 精灵森林',
     wx: '⚠️ 暴风雨预警 · 山上 50mm · 阵风95km/h', wxCls: 'storm',
-    routeKeys: [],
+    routeKeys: ['np_kamahi'],
     stops: [
       { t: '10:30', n: 'Len Lye Centre / Govett-Brewster 美术馆', en: 'Len Lye Centre (Contemporary Art & Architecture)', lat: -39.0566, lng: 174.0725,
-         desc: '波浪镜面不锈钢外立面本身就是建筑奇观，动态雕塑很酷（出发前核对元旦当天开放时间）。' },
-      { t: '下午', n: '海边看大浪 + 咖啡馆休整 / 备选冲山', en: 'New Plymouth Rest Day (or Pouākai if clears)', lat: -39.0556, lng: 174.0752, base: true,
-         desc: '目前预报这天风暴最强，大概率不能上山。如果临近 48 小时预报大反转放晴，则立刻把 Pouākai Tarns 提前到今天！' }
+         desc: '睡到自然醒！波浪镜面不锈钢外立面本身就是建筑奇观（出发前核对元旦当天开放时间）。' },
+      { t: '13:30', n: 'Kamahi 精灵森林 + Dawson Falls（视雨势/或移至 1/2 早）', en: 'Goblin Forest (Kamahi Loop 30m) & Dawson Falls', lat: -39.3257, lng: 174.1045, opt: true,
+         desc: '从 12/30 清晨挪到这里！如果下午风大雨停或只是小雨，去低海拔的苔藓精灵森林（30 分钟）+ Dawson Falls（20 分钟）特别出片；若 1/1 全天暴风则留在市区喝咖啡休息。',
+         yt: 'https://www.youtube.com/watch?v=fGqJf48E30w', ytLabel: '圣诞实拍(4m)' }
     ],
-    alert: '⚠️ 目前预报 1/1 Taranaki 山上 50mm 暴雨 + 阵风 95 km/h，绝对不要硬闯 Pouākai。留作室内休整，把体力留给 1/3 晴天窗口！'
+    alert: '⚠️ 目前预报 1/1 Taranaki 山上 50mm 暴雨 + 阵风 95 km/h，绝对不要硬闯 Pouākai。低海拔精灵森林也看当天风速（风太大别进林区防落枝），安全第一！若 1/1 临近突然放晴则立刻冲 Pouākai。'
   },
   {
     id: 8, date: '1/2', dow: '周六 · 可能上班', type: 'work',
-    ttl: '大风天上班 / Pouākai 第二备选窗口',
+    ttl: '自然醒上班 / 精灵森林备选日',
     base: 'New Plymouth（第 6 晚）',
     drive: '🚗 市区',
     wx: '大风阵雨 · 山上 11mm · 阵风94km/h', wxCls: 'rain',
     routeKeys: [],
     stops: [
       { t: '11:00', n: 'New Plymouth 远程办公（如需）', en: 'Optional Workday (NZ 11:00–19:00)', lat: -39.0556, lng: 174.0752, base: true,
-         desc: '预报山上阵风仍有 94 km/h，这天上班完全不亏。若临时放假且风提前减弱，也可冲山或去精灵森林补漏。' }
+         desc: '预报山上阵风仍有 94 km/h，这天上班完全不亏。如果不上班且风小了，上午 09:30–12:00 轻松去走 Kamahi 精灵森林 + Wilkies Pools，下午休整。' }
     ],
-    tip: '1/2 晚上早睡并提前打包好行李，准备明天清晨 06:00 冲 Pouākai Tarns + 下午北上回奥克兰！'
+    tip: '1/2 晚上提前打包好行李，准备明天 08:30–09:00 出发走 Pouākai Tarns + 下午北上回奥克兰。'
   },
   {
     id: 9, date: '1/3', dow: '周日 · 放假 & 返程', type: 'hike',
-    ttl: '🌋 主菜 #2：清晨 Pouākai Tarns 雪山倒影 → 北上奥克兰',
+    ttl: '🌋 主菜 #2：09:00 走 Pouākai Tarns → 下午北上奥克兰还车',
     base: '奥克兰机场附近（住 1 晚）',
     drive: '🚗 登山口 18 km + 北上 352 km（约 4h55）',
     wx: '✨ 雨停转晴 · 市区 0mm · 山上风降', wxCls: 'gold',
     routeKeys: ['np_mangorei', 'newplymouth_akl'],
     stops: [
-      { t: '06:00', n: 'Mangorei 步道口出发', en: 'Mangorei Track Trailhead (20m from town)', lat: -39.1932, lng: 174.0510,
-         desc: '一早出发最容易抓到无云山顶！前 1.5 小时是林中木台阶爬升，风景在出林线之后。',
+      { t: '08:30', n: '从容退房 → 开车去 Mangorei 步道口', en: 'Mangorei Track Trailhead (20m from town)', lat: -39.1932, lng: 174.0510,
+         desc: '改成 08:30 出发、09:00 开走（相当于悉尼 06:30 起床，比原 06:00 多睡 2.5 小时！）。睡饱才有力气走完 5 小时再开回奥克兰。',
          yt: 'https://www.youtube.com/watch?v=cniRtOU2Lk4', ytLabel: '中文实走(9m)' },
-      { t: '08:30', n: 'Pouākai Tarns 雪山倒影湖', en: 'Pouākai Tarns (1,200m)', lat: -39.2400, lng: 174.0220,
-         desc: '新西兰最经典明信片视角——高山水塘倒映完整锥形雪山 Mount Taranaki！往返全程约 5–5.5 小时，12:00 回到停车场。',
+      { t: '11:30', n: 'Pouākai Tarns 雪山倒影湖', en: 'Pouākai Tarns (1,200m)', lat: -39.2400, lng: 174.0220,
+         desc: '新西兰最经典明信片视角——高山水塘倒映完整锥形雪山 Mount Taranaki！往返全程约 5–5.5 小时，约 14:30 回到停车场。',
          yt: 'https://www.youtube.com/watch?v=gR-K23CZZs8', ytLabel: 'Pouākai 实拍(14m)' },
-      { t: '14:30', n: 'Three Sisters & Elephant Rock（视退潮顺路停）', en: 'Tongaporutu Black Sand Beach', lat: -38.8170, lng: 174.5930, opt: true,
-         desc: '从 New Plymouth 往北开 1 小时即到。退潮前后 2 小时才能走下黑沙滩拍海蚀柱倒映 Taranaki，出发前查潮汐，合适就停 40 分钟。' },
+      { t: '15:45', n: 'Three Sisters & Elephant Rock（视退潮顺路停）', en: 'Tongaporutu Black Sand Beach', lat: -38.8170, lng: 174.5930, opt: true,
+         desc: '14:45 往北开，1 小时即到。退潮前后 2 小时才能走下黑沙滩拍海蚀柱，潮汐不合就直接开过不停。' },
       { t: '备选', n: 'Wairere Falls（若 Pouākai 已提前走完）', en: 'Wairere Falls Lookout (1.5h return)', lat: -37.7347, lng: 175.8794, opt: true,
-         desc: '如果 1/1 或 1/2 已经走完了 Pouākai，这天时间很宽裕，北上绕一点路可以走北岛最高瀑布 Wairere Falls。',
+         desc: '如果 1/1 或 1/2 已经走完了 Pouākai，这天睡到 09:30 再北上，路上顺便走北岛最高瀑布 Wairere Falls。',
          yt: 'https://www.youtube.com/watch?v=T_r-n2By6xQ', ytLabel: '瀑布实拍(8m)' },
-      { t: '19:30', n: 'GO Rentals 22:00 前还车 → 入住奥克兰机场酒店', en: 'GO Rentals Return (by 22:00) → AKL Airport Hotel', lat: -37.0082, lng: 174.7850, base: true,
-         desc: '满油还车。GO 接驳车 18:00 结束，22:00 前自助投钥匙箱后打 5 分钟 Uber（~NZ$15–20）去国际航站楼对面酒店，明天清晨走路去值机！' }
+      { t: '20:00', n: 'GO Rentals 22:00 前还车 → 入住奥克兰机场酒店', en: 'GO Rentals Return (by 22:00) → AKL Airport Hotel', lat: -37.0082, lng: 174.7850, base: true,
+         desc: '夏天 20:45 才天黑，15:00 出发一路大白天开回奥克兰！20:00 左右抵达满油还车（离 22:00 截止还有 2 小时缓冲），自助投钥匙箱后打 5 分钟 Uber 去航站楼对面酒店。' }
     ],
-    tip: '1/3 爬完山再开 4.5–5 小时回奥克兰会有点累，两人轮流开最稳。'
+    tip: '1/3 爬完山再开 4.5–5 小时回奥克兰，两人轮流开最稳；改成 08:30 出发既能睡饱、20:00 回奥克兰也能轻松赶在 22:00 还车截止前。'
   },
   {
     id: 10, date: '1/4', dow: '周一', type: 'depart',
@@ -737,7 +735,7 @@ const overviewHighlights = [
   { name: 'Te Auheke 苔藓瀑布', lat: -38.1200, lng: 176.4180, col: '#0d9488', day: 1 },
   { name: 'Tongariro Crossing 翡翠湖', lat: -39.1328, lng: 175.6525, col: '#dc2626', day: 2 },
   { name: 'Pouākai Tarns 雪山倒影', lat: -39.2400, lng: 174.0220, col: '#dc2626', day: 9 },
-  { name: 'Kamahi 精灵森林 & Dawson Falls', lat: -39.3257, lng: 174.1045, col: '#0d9488', day: 5 },
+  { name: 'Kamahi 精灵森林 & Dawson Falls', lat: -39.3257, lng: 174.1045, col: '#7c3aed', day: 7 },
   { name: 'Three Sisters 黑沙滩', lat: -38.8170, lng: 174.5930, col: '#64748b', day: 9 }
 ];
 overviewHighlights.forEach(h => {
